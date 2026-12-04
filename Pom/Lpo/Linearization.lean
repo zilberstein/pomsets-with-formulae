@@ -318,7 +318,7 @@ lemma equiv_image_erase {X Y : Set Node} {e : X ≃ Y} {s : Finset Node}
     (s.equiv_image e hs).erase (e ⟨x, hs hx⟩).val =
     (s.erase x).equiv_image e
       (fun _ h ↦ Finset.erase_subset _ _ h |> hs) := by
-  ext y; rw [mem_erase, mem_equiv_image_iff, mem_equiv_image_iff]
+  ext y; rw [mem_erase, mem_equiv_image_iff]; refine Iff.trans ?_ mem_equiv_image_iff.symm
   constructor
   · intro ⟨hne, hy, hys⟩; refine ⟨hy, mem_erase.mpr ⟨?_, hys⟩⟩
     rintro rfl; apply hne; conv => rhs; arg 1; exact e.apply_symm_apply _
@@ -434,7 +434,6 @@ lemma lin_node_isomorphic {m : Type → Type} {α act test : Type}
   have : (a.permute e).lab (e ⟨x, hs hx⟩).val = a.lab x := by
     refine (dif_pos (Subtype.coe_prop _)).trans ?_
     conv => lhs; arg 2; arg 1; exact e.symm_apply_apply _
-    rfl
   rw [this]
   match a.lab x with
   | Label.bot => rfl
@@ -481,7 +480,6 @@ lemma lin_isomorphic {m : Type → Type} {α act test : Type}
   unfold lin; have ⟨e, h⟩ := h
   refine (lin_rec_isomorphic e ?_ ?_).trans ?_
   · conv => lhs; exact a.property.coe_toFinset
-    exact subset_refl _
   · exact Form.DependsOn.monotone _ (Set.empty_subset _) Form.DependsOn.true
   · congr
     · exact Subtype.ext h

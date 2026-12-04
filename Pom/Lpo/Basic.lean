@@ -98,14 +98,14 @@ structure IsValidLpo {l : Type} [Bot l] (a : Lpo_base l) : Prop where
           ∀ z, a.rel x z → a.form z ≤ a.form x
 
 
-def Lpo (l : Type) [Bot l] := { α : Lpo_base l // IsValidLpo α }
+abbrev Lpo (l : Type) [Bot l] := { α : Lpo_base l // IsValidLpo α }
 
 namespace Lpo
 
-def nodes {l : Type} [Bot l] (a : Lpo l) : Set Node := a.val.nodes
-def rel {l : Type} [Bot l] (a : Lpo l) : Rel Node Node := a.val.rel
-def lab {l : Type} [Bot l] (a : Lpo l) : Node → l := a.val.lab
-def form {l : Type} [Bot l] (a : Lpo l) : Node → Form Node := a.val.form
+@[reducible] def nodes {l : Type} [Bot l] (a : Lpo l) : Set Node := a.val.nodes
+@[reducible] def rel {l : Type} [Bot l] (a : Lpo l) : Rel Node Node := a.val.rel
+@[reducible] def lab {l : Type} [Bot l] (a : Lpo l) : Node → l := a.val.lab
+@[reducible] def form {l : Type} [Bot l] (a : Lpo l) : Node → Form Node := a.val.form
 
 def bots {l : Type} [Bot l] (a : Lpo l) : Set Node := { x | x ∈ a.nodes ∧ a.lab x = ⊥}
 
@@ -173,9 +173,7 @@ lemma form_eq_false {l : Type} [Bot l] {α : Lpo l} {x : Node} :
     x ∉ α.nodes ↔ α.form x = Form.false := by
   constructor
   · intro hx; ext v; refine ⟨?_, False.elim⟩
-    intro hform; have h := (α.property.form_dom _).mp.mt hx
-    simp only [Form.sat, not_exists] at h
-    exact h _ hform
+    intro hform; exact (α.property.form_dom x).mp.mt hx ⟨v, hform⟩
   · intro hform; refine (α.property.form_dom x).mpr.mt ?_
     unfold Lpo.form at hform; rw [hform]
     simp only [Form.sat, Form.false, exists_const, not_false_eq_true]

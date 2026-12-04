@@ -44,7 +44,8 @@ lemma filter_guard_root_true {act test : Type}
     a.filter_by_outcome a.nodes_finset x true = p.nodes_finset := by
   classical
   dsimp only; ext y
-  simp only [filter_by_outcome, Finset.mem_filter, Finset.mem_erase,
+  rw [filter_by_outcome, Finset.mem_filter]
+  simp only [Finset.mem_erase,
     Lpofin.nodes_finset, Set.Finite.mem_toFinset, Lpofin.form, Lpo.form,
     Form.and, Form.sat, cond_true]
   constructor
@@ -81,7 +82,8 @@ lemma filter_guard_root_false {act test : Type}
   classical
   dsimp only
   ext y
-  simp only [filter_by_outcome, Finset.mem_filter, Finset.mem_erase,
+  rw [filter_by_outcome, Finset.mem_filter]
+  simp only [Finset.mem_erase,
     Lpofin.nodes_finset, Set.Finite.mem_toFinset, Lpofin.form, Lpo.form,
     Form.and, Form.sat, cond_false]
   constructor
@@ -202,7 +204,8 @@ lemma guard_left_filter {act test : Type}
     p.filter_by_outcome u y r := by
   classical
   ext z
-  simp only [filter_by_outcome, Finset.mem_filter, Finset.mem_erase,
+  rw [filter_by_outcome, filter_by_outcome, Finset.mem_filter, Finset.mem_filter]
+  simp only [Finset.mem_erase,
     Lpofin.form, Lpo.form]
   constructor
   · rintro ⟨hze, v, hv, hb⟩
@@ -375,7 +378,8 @@ lemma guard_right_filter {act test : Type}
     q.filter_by_outcome u y r := by
   classical
   ext z
-  simp only [filter_by_outcome, Finset.mem_filter, Finset.mem_erase,
+  rw [filter_by_outcome, filter_by_outcome, Finset.mem_filter, Finset.mem_filter]
+  simp only [Finset.mem_erase,
     Lpofin.form, Lpo.form]
   constructor
   · rintro ⟨hze, v, hv, hb⟩

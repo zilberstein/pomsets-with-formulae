@@ -39,7 +39,7 @@ instance finite (α : Lpofin (Label act test)) : Finite (PathCond α) := by
     exact s.property.trans tests_sub_nodes
   · intro φ ψ heq; simp only [Sigma.mk.injEq, Subtype.mk.injEq] at heq
     ext1
-    · exact heq.1
+    · exact Subtype.mk.inj heq.1
     · exact heq.2
 
 def empty (α : Lpofin (Label act test)) : PathCond α := {

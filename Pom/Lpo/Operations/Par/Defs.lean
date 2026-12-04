@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import Lean.LibrarySuggestions.Default
 import Pom.Lpo.Basic
 
 namespace Lpo
@@ -81,8 +82,9 @@ lemma par_chain_lower_left {l : Type} [Bot l] {x y : Node} {b : l} {α β : Lpo 
   have hpar_chain_bound_left :
       ∃ c' : FinChain (q + 1) _, (par_base x b α β φ₁ φ₂).rel.is_succ_chain c' ∧ c'.last = y := by
     use Fin.cons x c;
-    simp_all only [Rel.is_succ_chain, FinChain.last, Fin.cons_last, and_true]
-    intro k; induction k using Fin.inductionOn
+    simp_all only [Rel.is_succ_chain, FinChain.last]
+    refine ⟨fun k => ?_, (Fin.cons_last _ _).trans hc.2⟩
+    induction k using Fin.inductionOn
     · rcases q with ( _ | q )
       · exact Or.inl ⟨ rfl, by aesop ⟩;
       · exact Or.inl ( by have := hc.1 ⟨ 0, Nat.zero_lt_succ _ ⟩ ; have := α.2.rel_dom this; aesop )

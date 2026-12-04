@@ -31,7 +31,7 @@ lemma col_infinite (j : ℕ) : (Col j).Infinite := by
     have := congrArg Nat.unpair h
     simp only [Nat.unpair_pair, Prod.mk.injEq, true_and] at this
     exact this
-  · intro k; simp only [Col, col, Set.mem_setOf_eq, Nat.unpair_pair]
+  · intro k; show col (Nat.pair j k) = j; simp only [col, Nat.unpair_pair]
 
 /-- An `Lpo` is *placed* if every one of its nodes lies in the column indexed by its level. -/
 def Placed {l : Type} [Bot l] (α : Lpo l) : Prop :=

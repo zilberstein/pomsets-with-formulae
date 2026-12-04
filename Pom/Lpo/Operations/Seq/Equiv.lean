@@ -112,7 +112,7 @@ def swap_fun {ι κ α : Type} {f : ι → Set α} {g : κ → Set α}
     (e : ι ≃ κ) (e' : (i : ι) → f i ≃ g (e i)) :
     (k : κ) → g k ≃ f (e.symm k) :=
   fun k ↦
-    (Equiv.setCongr (by simp only [Equiv.apply_symm_apply])).trans (e' (e.symm k)).symm
+    (Set.equivOfEq (by simp only [Equiv.apply_symm_apply])).trans (e' (e.symm k)).symm
 
 lemma iUnion_symm {ι κ α : Type} {f : ι → Set α} {g : κ → Set α}
     {h₁ : ∀ x y, x ≠ y → Disjoint (f x) (f y)}
@@ -123,7 +123,7 @@ lemma iUnion_symm {ι κ α : Type} {f : ι → Set α} {g : κ → Set α}
   ext1 x; unfold swap_fun
   simp only [iUnion, sigma_iUnion, Equiv.sigmaCongr, Equiv.sigmaCongrRight, Equiv.sigmaCongrLeft,
     Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.coe_fn_symm_mk, Equiv.coe_fn_mk,
-    Equiv.trans_apply, Equiv.setCongr_apply, Equiv.setCongr_symm_apply, Subtype.mk.injEq]
+    Equiv.trans_apply, Set.equivOfEq_apply, Set.equivOfEq_symm_apply, Subtype.mk.injEq]
   refine congrArg _ (congrArg _ ?_)
   ext; grind only
 
@@ -135,7 +135,7 @@ lemma iUnion_symm_apply {ι κ α : Type} {f : ι → Set α} {g : κ → Set α
     ((iUnion h₁ h₂ e e').symm ⟨y, Set.subset_iUnion _ _ hy⟩).val =
     ((e' (e.symm k)).symm ⟨y, by simpa only [Equiv.apply_symm_apply]⟩).val := by
   rw [iUnion_symm]; refine (iUnion_apply hy).trans ?_
-  simp only [swap_fun, Equiv.trans_apply, Equiv.setCongr_apply]
+  simp only [swap_fun, Equiv.trans_apply, Set.equivOfEq_apply]
 
 lemma iUnion_symm_apply' {ι κ α : Type} {f : ι → Set α} {g : κ → Set α}
     {h₁ : ∀ x y, x ≠ y → Disjoint (f x) (f y)}

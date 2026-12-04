@@ -60,7 +60,7 @@ lemma trunc_0 {l : Type} [Preorder l] [OrderBot l] (p : Pom l) : (p.trunc 0).to_
         · subst hz; refine ⟨Set.mem_singleton _, ?_⟩
           simp only [Form.permute, Lpo.form, Equiv.symm_mk, Equiv.coe_fn_mk]
           conv => exact congrFun (if_pos (le_of_eq hlev)) _
-          have := form_root_true hx hroot; rw [this]; trivial
+          have := form_root_true hx hroot; rw [show α.val.form x = _ from this]; trivial
         · conv at hform => exact congrFun (dif_neg (Ne.symm hz)) _
           contradiction
 

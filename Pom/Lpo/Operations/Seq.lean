@@ -31,9 +31,8 @@ noncomputable def seq_base (α β : Lpofin (Label act test)) (f : CopyFn α β) 
       (f hx.choose).lab x
     else
       α.lab x
-  form x v :=
-    (α.form x v) ∨
-    (Form.sOr fun φ : ↑α.branches ↦ ((f φ).form x).and φ.val.toForm) v
+  form x :=
+    (α.form x).or (Form.sOr fun φ : ↑α.branches ↦ ((f φ).form x).and φ.val.toForm)
 }
 
 lemma branch_implies_node {α : Lpofin (Label act test)} {x : Node} :
@@ -207,7 +206,10 @@ lemma seq_valid (α β : Lpofin (Label act test)) (f : CopyFn α β) :
           · exact hzv' h.1
   -- Formula Properties
   · rintro x (hx | ⟨_, ⟨φ, rfl⟩, hx⟩) <;> refine ⟨?_, fun y hrel ↦ ?_⟩
-    · refine Form.DependsOn.or ?_ ?_
+    · refine Form.DependsOn.monotone _ (fun y hy => hy) (Form.DependsOn.or
+        (s := {y | α.rel y x})
+        (t := {y | ∃ φ : ↑α.branches, (f φ).rel y x ∨ φ.val.toForm ≤ α.form y ∧ x ∈ (f φ).nodes})
+        ?_ ?_)
       · exact (α.val.property.form _ hx).1
       · intro v v' _; ext; constructor; all_goals
           intro ⟨φ, hc, _⟩; exfalso
@@ -237,13 +239,16 @@ lemma seq_valid (α β : Lpofin (Label act test)) (f : CopyFn α β) :
             refine ⟨ψ, ?_, hφ⟩
             exact ((f ψ).val.property.form _ hx).2 _ hrel _ hform
           · left; exact himp _ hφ
-    · refine Form.DependsOn.or ?_ ?_
+    · refine Form.DependsOn.monotone _ (fun y hy => hy) (Form.DependsOn.or
+        (s := {y | α.rel y x})
+        (t := {y | ∃ φ : ↑α.branches, (f φ).rel y x ∨ φ.val.toForm ≤ α.form y ∧ x ∈ (f φ).nodes})
+        ?_ ?_)
       · intro v v' _; ext; constructor; all_goals
           intro hform; exfalso
           refine (α.val.property.form_dom x).mp.mt ?_ ⟨_, hform⟩
           exact Set.disjoint_right.mp (f.property φ).2.1 hx
       · have heq :
-            (fun y ↦ ∃ φ, (f φ).rel y x ∨ φ.val.toForm ≤ α.form y ∧ x ∈ (f φ).nodes) =
+            {y | ∃ φ, (f φ).rel y x ∨ φ.val.toForm ≤ α.form y ∧ x ∈ (f φ).nodes} =
             ⋃ φ : ↑α.branches,
               { y | (f φ).rel y x } ∪ { y | φ.val.toForm ≤ α.form y ∧ x ∈ (f φ).nodes } := by
           ext z; refine Iff.trans ?_ Set.mem_iUnion.symm
