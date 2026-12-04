@@ -28,7 +28,7 @@ lemma exists_copy_fn
       rw [this]; simp only [Equiv.symm_apply_apply]; exact hx
   }
   refine ⟨⟨fun φ ↦ β.permute (e φ), fun φ ↦ ⟨?_, ?_, ?_⟩⟩⟩
-  · symm; exact ⟨e φ, rfl⟩
+  · refine Setoid.symm ?_; exact ⟨e φ, rfl⟩
   · refine Set.disjoint_left.mpr ?_; intro x hx hx'
     obtain ⟨y, rfl⟩ := Set.mem_range.mp hx'
     refine (Set.mem_compl_iff _ _).mp (hsub ?_) hx; exact Subtype.coe_prop _
@@ -68,7 +68,7 @@ lemma seq_monotone [PartialOrder act] [PartialOrder test] {p p' q q' : Pomfin (L
     have ⟨e, heq⟩ := (g.property (up φ)).1
     let e' := Lpo.perm_subset e.symm hle₂.nodes
     refine ⟨β.permute e', ?_, ?_⟩
-    · symm; exact ⟨e', rfl⟩
+    · refine Setoid.symm ?_; exact ⟨e', rfl⟩
     · refine Lpofin.le_iff.mpr ?_
       refine le_of_le_of_eq (Lpo.permute_monotone hle₂ (Lpo.perm_subset_ext)) ?_
       symm; exact Lpo.permute_symm heq

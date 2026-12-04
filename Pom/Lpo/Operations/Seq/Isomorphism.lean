@@ -177,7 +177,6 @@ lemma branches_equiv_left_inv {α α' : Lpofin (Label act test)}
       symm
       refine Lpo.permute_symm ?_
       conv => rhs; arg 1; exact h.symm
-      rfl
     H ▸ (h ▸ φ.val.permute e).permute e.symm = φ.val := by
   dsimp
   apply PathCond.toForm_injective
@@ -195,7 +194,6 @@ lemma branches_equiv_right_inv {α α' : Lpofin (Label act test)}
       symm
       refine Lpo.permute_symm ?_
       conv => rhs; arg 1; exact h.symm
-      rfl
     h ▸ (H ▸ φ.val.permute e.symm).permute e = φ.val := by
   dsimp
   apply PathCond.toForm_injective
@@ -216,7 +214,6 @@ def branches_equiv {α α' : Lpofin (Label act test)} {e : α.nodes ≃ α'.node
       symm
       refine Lpo.permute_symm ?_
       conv => rhs; arg 1; exact h.symm
-      rfl
     ⟨H ▸ φ.val.permute e.symm, branches_permute H _ φ.property⟩
   left_inv := by
     intro φ
@@ -278,13 +275,15 @@ lemma seq_iso_rel {α α' β β' : Lpofin (Label act test)} {f : CopyFn α β} {
           · constructor
             · intro hrel
               have ⟨hx', hy'⟩ := (f φ).val.property.rel_dom hrel
-              have hx'' := Equiv.mem_union_symm_right (Set.mem_iUnion.mpr ⟨_, hx'⟩)
-              have hy'' := Equiv.mem_union_symm_right (Set.mem_iUnion.mpr ⟨_, hy'⟩)
+              have hx'' := Equiv.mem_union_symm_right (e₁ := e) (e₂ := e') (h₁ := hd1) (h₂ := hd2)
+                (y := ⟨x, hx⟩) (Set.mem_iUnion.mpr ⟨_, hx'⟩)
+              have hy'' := Equiv.mem_union_symm_right (e₁ := e) (e₂ := e') (h₁ := hd1) (h₂ := hd2)
+                (y := ⟨y, hy⟩) (Set.mem_iUnion.mpr ⟨_, hy'⟩)
               conv at hx' => arg 2; exact Equiv.union_symm_apply_right hx''
               conv at hy' => arg 2; exact Equiv.union_symm_apply_right hy''
               unfold e' at hx'
-              have hx := Equiv.mem_iUnion_symm (e := eb) hx'
-              have hy := Equiv.mem_iUnion_symm (e := eb) hy'
+              have hx := Equiv.mem_iUnion_symm (f := fun φ => (f φ).nodes) (g := fun φ => (g φ).nodes) (e := eb) hx'
+              have hy := Equiv.mem_iUnion_symm (f := fun φ => (f φ).nodes) (g := fun φ => (g φ).nodes) (e := eb) hy'
               refine ⟨hx, hy, (congrArg₂ _ ?_ ?_).mp hrel⟩; all_goals {
                 refine (Equiv.union_symm_apply_right ?_).trans ?_
                 · assumption
@@ -307,10 +306,8 @@ lemma seq_iso_rel {α α' β β' : Lpofin (Label act test)} {f : CopyFn α β} {
                   · change φ.val.toForm.permute e v ↔
                       (branches_equiv (Subtype.ext he) φ).val.toForm v
                     rw [branches_equiv_toForm he φ]
-                    exact Iff.rfl
                   · conv => lhs; arg 2; arg 1; exact e.apply_symm_apply _
                     unfold form; conv => rhs; arg 1; exact he.symm
-                    exact Iff.refl _
               · conv => lhs; rhs; arg 2; exact Equiv.union_symm_apply_right hx
                 obtain ⟨_, ⟨ψ, rfl⟩, hx⟩ := hx
                 conv => lhs; rhs; arg 2; exact Equiv.iUnion_symm_apply hx (e := eb)
@@ -330,7 +327,7 @@ lemma seq_iso_rel {α α' β β' : Lpofin (Label act test)} {f : CopyFn α β} {
                 rw [Equiv.union_symm] at this
                 have := Equiv.mem_union_right this
                 conv at h => arg 2; exact Equiv.union_symm_apply_right this
-                exact Equiv.mem_iUnion_symm h (e := eb)
+                exact Equiv.mem_iUnion_symm (f := fun φ => (f φ).nodes) (g := fun φ => (g φ).nodes) h (e := eb)
               · intro hy
                 have := Set.subset_iUnion (fun ψ ↦ (g ψ).nodes) (eb φ) hy
                 conv => rhs; exact Equiv.union_symm_apply_right this
@@ -363,7 +360,8 @@ lemma seq_iso_lab {α α' β β' : Lpofin (Label act test)} {f : CopyFn α β} {
         constructor
         · rintro ⟨φ, hφ⟩
           exact Set.mem_iUnion.mp
-            (Equiv.mem_union_symm_right (Set.mem_iUnion.mpr ⟨φ, hφ⟩))
+            (Equiv.mem_union_symm_right (e₁ := e) (e₂ := e') (h₁ := hd1) (h₂ := hd2)
+              (y := ⟨x, hx⟩) (Set.mem_iUnion.mpr ⟨φ, hφ⟩))
         · rintro ⟨ψ, hψ⟩
           have hu : x ∈ ⋃ φ, (g φ).nodes := Set.mem_iUnion.mpr ⟨ψ, hψ⟩
           have heq := Equiv.union_symm_apply_right (e₁ := e) (e₂ := e')
@@ -372,7 +370,7 @@ lemma seq_iso_lab {α α' β β' : Lpofin (Label act test)} {f : CopyFn α β} {
           have hψ' : (e' (e'.symm ⟨x, hu⟩)).val ∈ (g ψ).nodes := by
             simpa only [Equiv.apply_symm_apply] using hψ
           have hi : (e'.symm ⟨x, hu⟩).val ∈ (f (eb.symm ψ)).nodes :=
-            Equiv.mem_iUnion (e := eb) hψ'
+            Equiv.mem_iUnion (f := fun φ => (f φ).nodes) (g := fun φ => (g φ).nodes) (e := eb) hψ'
           exact heq ▸ hi
       · intro hf
         let ψ := hf.choose

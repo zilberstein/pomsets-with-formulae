@@ -212,7 +212,7 @@ lemma lpo_directed_exists_preds (d : DSet (Lpo l)) {s : Set Node} (hfin : s.Fini
 lemma lpo_directed_fin_lev (d : DSet (Lpo l)) (n : ℕ) :
     ∃ X, X.Finite ∧ X ⊆ ⋃ α ∈ d, α.nodes ∧ ∀ α ∈ d, { x ∈ α.nodes | α.rel.lev x = n } ⊆ X := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero =>
       obtain ⟨x, hroot⟩ := lpo_directed_same_root d

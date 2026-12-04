@@ -2,7 +2,7 @@ import Pom.Lpo.Basic
 import Pom.Lpo.Order
 import Pom.Lpo.Isomorphism
 
-def Lpofin (l : Type) [Bot l] := { a : Lpo l // a.nodes.Finite }
+abbrev Lpofin (l : Type) [Bot l] := { a : Lpo l // a.nodes.Finite }
 
 instance {l : Type} [LE l] [Bot l] : LE (Lpofin l) where
   le a b := LE.le a.val b.val
@@ -18,11 +18,11 @@ namespace Lpofin
 lemma le_iff {l : Type} [LE l] [Bot l] {α β : Lpofin l} :
     α ≤ β ↔ α.val ≤ β.val := by rfl
 
-def nodes {l : Type} [Bot l] (a : Lpofin l) := a.val.nodes
+@[reducible] def nodes {l : Type} [Bot l] (a : Lpofin l) := a.val.nodes
 noncomputable def nodes_finset {l : Type} [Bot l] (a : Lpofin l) := a.property.toFinset
-def rel {l : Type} [Bot l] (a : Lpofin l) := a.val.rel
-def lab {l : Type} [Bot l] (a : Lpofin l) := a.val.lab
-def form {l : Type} [Bot l] (a : Lpofin l) := a.val.form
+@[reducible] def rel {l : Type} [Bot l] (a : Lpofin l) := a.val.rel
+@[reducible] def lab {l : Type} [Bot l] (a : Lpofin l) := a.val.lab
+@[reducible] def form {l : Type} [Bot l] (a : Lpofin l) := a.val.form
 
 lemma le_nodes {l : Type} [LE l] [Bot l] {a b : Lpofin l} (h : a ≤ b) :
     a.nodes_finset ⊆ b.nodes_finset :=
@@ -45,7 +45,7 @@ instance instSetoid {l : Type} [Bot l] : Setoid (Lpofin l) where
   r := IsIsomorphic
   iseqv := isoEquivalence
 
-noncomputable def permute {l : Type} [Bot l] (a : Lpofin l) {X : Set Node}
+@[reducible] noncomputable def permute {l : Type} [Bot l] (a : Lpofin l) {X : Set Node}
     (e : a.nodes ≃ X) : Lpofin l :=
   ⟨ a.val.permute e, by {
     refine Set.finite_coe_iff.mp ?_
@@ -60,7 +60,7 @@ end Lpofin
 
 namespace Lpo
 
-noncomputable def trunc_base {l : Type} [Bot l] (a : Lpo l) (n : ℕ) : Lpo_base l := {
+@[reducible] noncomputable def trunc_base {l : Type} [Bot l] (a : Lpo l) (n : ℕ) : Lpo_base l := {
   nodes := { x ∈ a.nodes | a.rel.lev x ≤ n }
   rel x y := a.rel x y ∧ a.rel.lev x ≤ n ∧ a.rel.lev y ≤ n
   lab x := if a.rel.lev x < n then a.lab x else ⊥
@@ -125,15 +125,15 @@ lemma trunc_valid {l : Type} [Bot l] (a : Lpo l) (n : ℕ) :
     · intro z hxz hlx hlz; simp only [hlz, ↓reduceIte, hlx]
       exact (a.property.form x hx).2 z hxz
 
-noncomputable def trunc {l : Type} [Bot l] (a : Lpo l) (n : ℕ) : Lpofin l :=
+@[reducible] noncomputable def trunc {l : Type} [Bot l] (a : Lpo l) (n : ℕ) : Lpofin l :=
   Subtype.mk ⟨trunc_base a n, trunc_valid a n⟩ (by
     simp only [nodes, trunc_base]
-    refine Set.Finite.subset (s := ⋃ k ≤ n, { x | x ∈ a.nodes ∧ a.rel.lev x = k }) ?_ ?_
+    refine Set.Finite.subset (s := ⋃ k ∈ Set.Iic n, { x | x ∈ a.nodes ∧ a.rel.lev x = k }) ?_ ?_
     · refine Set.Finite.biUnion ?_ ?_
-      · exact Set.finite_le_nat n
+      · exact Set.finite_Iic n
       · intro k _; exact a.property.rel.fin_lev k
     · intro x ⟨hx, hlev⟩
-      simp only [Set.mem_iUnion, Set.mem_setOf_eq, exists_and_left, exists_prop]
+      simp only [Set.mem_iUnion, Set.mem_setOf_eq, Set.mem_Iic, exists_and_left, exists_prop]
       obtain ⟨k, hk⟩ := lev_finite hx
       refine ⟨hx, k, ?_, hk⟩; exact ENat.coe_le_coe.mp (le_of_eq_of_le hk.symm hlev)
   )
@@ -171,8 +171,6 @@ lemma permute_trunc_nodes {l : Type} [Bot l] {a : Lpo l} {n : ℕ} {X : Set Node
     {e : a.nodes ≃ X} :
     ((a.permute e).trunc n).nodes = { x ∈ X | (a.permute e).rel.lev x ≤ n } := by
   simp only [trunc, trunc_base, Lpofin.nodes, nodes]
-  ext x; refine and_congr ?_ (Iff.refl _)
-  simp only [permute, nodes]
 
 lemma trunc_permute {l : Type} [Preorder l] [OrderBot l] {a : Lpo l}
     {n : ℕ} {X : Set Node} {e : a.nodes ≃ X} :
@@ -217,25 +215,25 @@ lemma trunc_permute {l : Type} [Preorder l] [OrderBot l] {a : Lpo l}
         · exact Subtype.coe_prop _
         · refine le_of_eq_of_le ?_ hxl
           refine (permute_lev e (Subtype.coe_prop _)).trans ?_
-          simp only [Subtype.coe_eta, Equiv.apply_symm_apply]; rfl
+          simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
         · simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
       · refine Set.mem_range.mpr ⟨⟨e.symm ⟨y, ?_⟩, ?_, ?_⟩, ?_⟩
         · simp only [permute, nodes] at hy; exact hy
         · exact Subtype.coe_prop _
         · refine le_of_eq_of_le ?_ hyl
           refine (permute_lev e (Subtype.coe_prop _)).trans ?_
-          simp only [Subtype.coe_eta, Equiv.apply_symm_apply]; rfl
+          simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
         · simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
       · simp only [perm_subset, Equiv.coe_fn_symm_mk]
         exact hrel.2.2
       · refine le_of_eq_of_le ?_ hxl
         simp only [perm_subset, Equiv.coe_fn_symm_mk]
         refine (permute_lev e (Subtype.coe_prop _)).trans ?_
-        simp only [Subtype.coe_eta, Equiv.apply_symm_apply]; rfl
+        simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
       · refine le_of_eq_of_le ?_ hyl
         simp only [perm_subset, Equiv.coe_fn_symm_mk]
         refine (permute_lev e (Subtype.coe_prop _)).trans ?_
-        simp only [Subtype.coe_eta, Equiv.apply_symm_apply]; rfl
+        simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
   -- Label
   · simp only [trunc, trunc_base, lab]
     conv => lhs; simp only [permute, perm_subset, Equiv.coe_fn_symm_mk, Set.mem_range,
@@ -273,7 +271,7 @@ lemma trunc_permute {l : Type} [Preorder l] [OrderBot l] {a : Lpo l}
     ext x v; constructor
     · intro ⟨hx, hform⟩
       have ⟨y, hy⟩ := Set.mem_range.mp hx; subst hy
-      rw [perm_subset_ext.symm.extend] at hform
+      simp only [perm_subset_ext.symm.extend] at hform
       simp only [Subtype.coe_eta, Equiv.symm_apply_apply] at hform
       by_cases hlev : a.rel.lev y.val ≤ n <;>
         simp only [hlev, ↓reduceIte] at hform
@@ -293,7 +291,7 @@ lemma trunc_permute {l : Type} [Preorder l] [OrderBot l] {a : Lpo l}
         · refine ⟨Subtype.coe_prop _, ?_⟩; rw [permute_lev e (Subtype.coe_prop _)]
           simp only [Subtype.coe_eta, Equiv.apply_symm_apply]; exact hlev
         · simp only [Subtype.coe_eta, Equiv.apply_symm_apply]
-        · rw [perm_subset_ext.symm.extend]
+        · simp only [perm_subset_ext.symm.extend]
           conv => arg 1; arg 1; lhs; exact permute_lev e (Subtype.coe_prop _)
           simp only [Subtype.coe_eta, Equiv.apply_symm_apply, hlev, ↓reduceIte]
           have ⟨_, hform⟩ := hform
@@ -648,7 +646,6 @@ lemma permute_continuous {l : Type} [DCPO l] [OrderBot l]
   ext1
   -- NODES
   · conv => lhs; simp only [permute, nodes]
-    rfl
   -- REL
   · conv => lhs; simp only [permute, rel]
     conv => rhs; exact ωSup_rel

@@ -167,7 +167,7 @@ end Rel
 
 namespace Lpo
 
-noncomputable def permute {l : Type} [Bot l] {X : Set Node} (a : Lpo l)
+@[reducible] noncomputable def permute {l : Type} [Bot l] {X : Set Node} (a : Lpo l)
     (e : a.nodes ≃ X) : Lpo l := {
   val := {
     nodes := X
@@ -203,10 +203,8 @@ noncomputable def permute {l : Type} [Bot l] {X : Set Node} (a : Lpo l)
             · simp only [Rel.permute, Set.mem_setOf_eq, Subtype.coe_eta, Equiv.symm_apply_apply,
               Subtype.coe_prop, exists_const]
               exact ⟨hx, hy⟩
-          · intro x; simp only [Set.coe_setOf, Set.mem_setOf_eq, Subtype.coe_eta,
-              Equiv.apply_symm_apply]
-          · intro x; simp only [Set.coe_setOf, Set.mem_setOf_eq, Subtype.coe_eta,
-             Equiv.symm_apply_apply]
+          · rintro ⟨y, hy⟩; dsimp only; congr 1; exact congrArg Subtype.val (e.apply_symm_apply _)
+          · intro x; apply Subtype.ext; simp only [Subtype.coe_eta, Equiv.symm_apply_apply]
         · refine (congrArg _ ?_).mp Set.finite_empty
           ext y
           simp only [Rel.permute, Set.mem_empty_iff_false, Set.mem_setOf_eq, false_iff, not_exists]
@@ -330,10 +328,17 @@ lemma permute_trans {l : Type} [Bot l] {a : Lpo l} {X Y : Set Node}
   unfold permute; ext1
   · simp only [Lpo.nodes]
   · unfold Rel.permute
-    simp only [rel, Subtype.coe_eta, Subtype.coe_prop, exists_const, Equiv.symm_trans_apply]
-    ext x y; rfl
-  · simp only [lab, Subtype.coe_prop, ↓reduceDIte, Subtype.coe_eta, Equiv.symm_trans_apply]
-    ext x; rfl
+    ext x y
+    simp only [rel, Equiv.symm_trans_apply]
+    constructor
+    · rintro ⟨hx, hy, _, _, h⟩; exact ⟨hx, hy, h⟩
+    · rintro ⟨hx, hy, h⟩; exact ⟨hx, hy, (e₂.symm _).2, (e₂.symm _).2, h⟩
+  · ext x
+    simp only [lab, Equiv.symm_trans_apply]
+    by_cases hx : x ∈ Y
+    · simp only [hx, dite_true]
+      exact dite_cond_eq_true (eq_true (e₂.symm ⟨x, hx⟩).2)
+    · simp only [hx, dite_false]
   · ext x v; simp only [form]; refine exists_congr fun hx ↦ ?_
     rw [← Form.permute_trans]
     · refine iff_eq_eq.mpr (congrFun₂ (congrArg Form.permute ?_) _ _)
@@ -360,8 +365,8 @@ lemma isoEquivalence {l : Type} [Bot l] : Equivalence (@IsIsomorphic l _) := by
   · intro a b ⟨e, hb⟩; exact ⟨e.symm, (permute_symm hb).symm⟩
   -- Transitivity
   · intro a b c ⟨e₁, hab⟩ ⟨e₂, hbc⟩
-    refine ⟨e₁.trans e₂, ?_⟩; rw [← permute_trans]
-    rw [permute'_eq hab rfl]; exact Eq.trans (permute'_eq rfl rfl).symm hbc
+    refine ⟨e₁.trans e₂, permute_trans.symm.trans ?_⟩
+    exact ((permute'_eq hab rfl).trans (permute'_eq rfl rfl).symm).trans hbc
 
 instance instSetoid {l : Type} [Bot l] : Setoid (Lpo l) where
   r := IsIsomorphic
@@ -369,7 +374,7 @@ instance instSetoid {l : Type} [Bot l] : Setoid (Lpo l) where
 
 lemma is_isomorphic' {l : Type} [Bot l] {a b : Lpo l} {X : Set Node}
     {e : a.nodes ≃ X} (h : a.permute e = b) : a ≈ b := by
-  have : X = b.nodes := by rw [← h]; simp only [permute, nodes]
+  have : X = b.nodes := by rw [← h]
   subst this; exact ⟨e, h⟩
 
 def perm_subset {X X' Y : Set Node} (e : X ≃ Y) (h : X' ⊆ X) :

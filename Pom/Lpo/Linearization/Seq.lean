@@ -31,7 +31,7 @@ lemma mem_active (φ : PathCond α) (ψ : α.branches) :
   · intro h; have := (Set.Finite.mem_toFinset _).mp h; exact this
   · intro h; apply (Set.Finite.mem_toFinset _).mpr; exact h
 
-noncomputable def seq_nodes (u : Finset Node) (φ : PathCond α) : Finset Node :=
+@[reducible] noncomputable def seq_nodes (u : Finset Node) (φ : PathCond α) : Finset Node :=
     u ∪ (active_branches α φ).biUnion fun φ ↦ (f φ).nodes_finset
 
 /-- The minimal elements of `seq α β f` on `seq_nodes α β f u φ` are exactly the minimal

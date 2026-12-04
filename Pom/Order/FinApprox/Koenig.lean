@@ -12,10 +12,10 @@ attribute [ext] TreeNode
 
 namespace TreeNode
 
-def dom {l : Type} [Bot l] [LE l] {a b : Lpo l} (t : TreeNode a b) : Set Node :=
+noncomputable def dom {l : Type} [Bot l] [LE l] {a b : Lpo l} (t : TreeNode a b) : Set Node :=
   (a.trunc t.n).val.nodes
 
-def range {l : Type} [Bot l] [LE l] {a b : Lpo l} (t : TreeNode a b) : Set Node :=
+noncomputable def range {l : Type} [Bot l] [LE l] {a b : Lpo l} (t : TreeNode a b) : Set Node :=
   t.f '' t.dom
 
 noncomputable def perm {l : Type} [Bot l] [LE l] {a b : Lpo l} (t : TreeNode a b) :
@@ -171,7 +171,7 @@ lemma le_iff {l : Type} [PartialOrder l] [OrderBot l] {a b : Lpo l} {t u : TreeN
   constructor
   · intro hle; refine ⟨hle.1, ?_, ?_⟩
     · exact (Lpo.trunc_mono (le_refl _) hle.1).nodes
-    · intro x; rw [← f_eq_perm, ← f_eq_perm]
+    · intro x; rw [← f_eq_perm]
       exact hle.2 _ x.property
   · intro ⟨hn, hex⟩; refine ⟨hn, ?_⟩
     intro x hx; have := hex.extend ⟨_, hx⟩
@@ -352,7 +352,7 @@ theorem pom_ge_iff_ge_fin {l : Type} [DCPO l] [OrderBot l] {p q : Pom l}
       exact (TreeNode.le_iff.mp (hf hle)).2.2
         ⟨x, by unfold TreeNode.dom; rw [hn i]; exact Subtype.coe_prop _⟩
     · refine (congrArg₂ _ ?_ ?_).mp (TreeNode.le_iff.mp (hf hle)).2.1
-      all_goals { unfold TreeNode.dom; rw [hn]; rfl }
+      all_goals { unfold TreeNode.dom; rw [hn] }
   -- Build a new chain by permuting truncations
   let c : Chain (Lpo l) := {
     toFun n := (a.trunc n).val.permute' (f n).perm (by unfold TreeNode.dom; rw [hn n]) rfl
@@ -367,7 +367,7 @@ theorem pom_ge_iff_ge_fin {l : Type} [DCPO l] [OrderBot l] {p q : Pom l}
   -- a ≈ sup c
   · refine Quotient.eq_iff_equiv.mpr ?_
     refine Lpo.permute_chain ?_ ?_ (en := fun n ↦ Lpo.cast_perm (f n).perm ?_ rfl)
-    · unfold TreeNode.dom; rw [hn n]; rfl
+    · unfold TreeNode.dom; rw [hn n]
     · intro i; rfl
     · intro i j hle; exact hext hle
   -- sup c is smaller than b, since every element of c is smaller than b

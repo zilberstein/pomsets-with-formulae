@@ -106,10 +106,10 @@ lemma par_trunc_lab :
   by_cases hzl : (par_gen hx hx' hd hroot hφ₁ hφ₂).rel.lev z < n + 1
   · conv => lhs; exact if_pos hzl
     have h := ENat.lt_coe_add_one_iff.mp hzl
-    refine ite_congr rfl (fun _ ↦ rfl) (fun hne ↦ ite_congr ?_ ?_ ?_)
+    refine ite_congr rfl (fun _ ↦ rfl) (fun hne ↦ @ite_congr _ _ _ _ _ _ _ _ (Classical.propDecidable _) ?_ ?_ ?_)
     · ext; refine ⟨fun hz ↦ ⟨hz, ?_⟩, And.left⟩
       refine (par_lev_left_le _ hz).mp (le_of_lt hzl)
-    · intro ⟨hz, _⟩; symm; refine if_pos ?_
+    · intro ⟨hz, _⟩; symm; refine ite_cond_eq_true _ _ (eq_true ?_)
       refine (ENat.add_lt_add_iff_right (ENat.one_ne_top)).mp ?_
       exact lt_of_eq_of_lt (par_lev_left hz).symm hzl
     · intro _; symm

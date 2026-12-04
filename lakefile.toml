@@ -10,14 +10,14 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.32.2"
+name = "domain-theory"
+scope = "zilberstein"
+rev = "main"
 
 [[require]]
-name = "domain-theory"
-git = "https://github.com/zilberstein/domain-theory"
-rev = "main"
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "Pom"

@@ -35,8 +35,8 @@ lemma singleton_equiv {l : Type} [Bot l] {x y : Node} (ℓ : l) :
     by_cases heq : y = z
     · subst heq; simp only [Set.mem_singleton_iff, ↓reduceDIte, ↓reduceIte]
       refine dif_pos ?_; rfl
-    · simp only [Set.mem_singleton_iff, heq, ↓reduceIte, dite_eq_right_iff, ite_eq_right_iff]
-      rintro rfl; contradiction
+    · exact (dite_cond_eq_false (eq_false fun hz => heq (Set.mem_singleton_iff.1 hz).symm)).trans
+        (ite_cond_eq_false _ _ (eq_false heq)).symm
   · simp only [Lpo.form, Lpo.permute, Lpo.nodes, Lpo.singleton, Set.mem_singleton_iff,
       Equiv.symm_mk, Form.permute]
     ext z v; constructor
