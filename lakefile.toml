@@ -11,7 +11,7 @@ maxSynthPendingDepth = 3
 
 [[require]]
 name = "domain-theory"
-git = "https://github.com/zilberstein/domain-theory"
+scope = "zilberstein"
 rev = "main"
 
 [[require]]
